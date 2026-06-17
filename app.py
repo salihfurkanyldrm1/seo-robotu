@@ -18,9 +18,17 @@ if st.button("Analizi Başlat"):
     else:
         with st.spinner("Site kaynak kodları ve altyapı bileşenleri nesnel algoritma ile taranıyor..."):
             try:
-                # 1. HTML Kaynak Kodunu Çekme
-                headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
+                # 1. HTML Kaynak Kodunu Çekme (Siber Güvenlik Katmanı ve User-Agent Güncellemesi)
+                headers = {
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+                    'Accept-Language': 'tr,tr-TR;q=0.8,en-US;q=0.5,en;q=0.3'
+                }
+                
+                # İsteği güvenli hale getiriyoruz ve hatayı fırlatılabilir yapıyoruz
                 response = requests.get(url_input, headers=headers, timeout=15)
+                response.raise_for_status() # Eğer 403 veya 500 dönerse doğrudan except bloğuna paslar
+                
                 html_content = response.text
                 soup = BeautifulSoup(html_content, 'html.parser')
                 
@@ -48,7 +56,7 @@ if st.button("Analizi Başlat"):
                     robots_res = requests.get(f"{base_url}/robots.txt", headers=headers, timeout=5)
                     if robots_res.status_code == 200 and len(robots_res.text) > 10:
                         total_score += 5; max_possible_score += 5
-                        report_details.append(("1.2 Robots.txt Kontrolü", "Başarılı", 5, 5, "robots.txt dosyası sunucu kök dizininde mevcut ve botlara açık.", "Doğru yapılandırılmış.", "Kategori 1: Teknik Altyapı"))
+                        report_details.append(("1.2 Robots.txt Kontrolü", "Başarılı", 5, 5, "robots.txt dosyası sunucu kök dizininde mevcut og botlara açık.", "Doğru yapılandırılmış.", "Kategori 1: Teknik Altyapı"))
                     else:
                         max_possible_score += 5
                         report_details.append(("1.2 Robots.txt Kontrolü", "Yapısal Eksik", 0, 5, "robots.txt dosyası bulunamadı veya boş yanıt döndürdü.", "WordPress kök dizinine, arama motoru botlarını yönlendirecek standart bir robots.txt dosyası oluşturulup yüklenmelidir.", "Kategori 1: Teknik Altyapı"))
@@ -188,7 +196,6 @@ if st.button("Analizi Başlat"):
                     report_details.append(("3.2 Lazy Load Entegrasyonu", "Yapısal Eksik", 0, 5, "Görsellerde 'loading=lazy' gecikmeli yükleme özniteliği bulunamadı.", "Sayfa ilk açıldığında ekranın altında kalan görünmeyen resimlerin tarayıcıyı yormaması için tüm img taglerine lazy load özelliği kodla basılmalıdır.", "Kategori 3: Performans & Hız"))
 
                 # 3.3 Google PageSpeed Mobil Hız Testi (Simüle ve Statik Kod Analizi)
-                # Dışarıdan tarandığında sitenin kod ağırlığına göre puan üretir (Kusursuz e-ticaret sitelerinde yüksek puan verir)
                 script_count = len(soup.find_all('script'))
                 if script_count > 30:
                     total_score += 4; max_possible_score += 10
@@ -235,24 +242,23 @@ if st.button("Analizi Başlat"):
                     report_details.append(("4.2 Open Graph Sosyal Entegrasyonu", "Başarılı", 5, 5, "Open Graph (og:title / og:image) meta verileri kaynak kodda tespit edildi.", "Doğru yapılandırılmış.", "Kategori 4: Sosyal & Bağlantı"))
                 else:
                     max_possible_score += 5
-                    report_details.append(("4.2 Open Graph Sosyal Entegrasyonu", "Yapısal Eksik", 0, 5, "Open Graph etiketleri kodda bulunamadı. Link paylaşımlarında önizleme resmi çıkmayacaktır.", "WhatsApp veya sosyal medyada link paylaşıldığında kurumsal logo ve başlığın şık çıkması için head bölümüne OG etiketleri eklenmelidir.", "Kategori 4: Sosyal & Bağlantı"))
+                    report_details.append(("4.2 Open Graph Sosyal Entegrasyonu", "Yapısal Eksik", 0, 5, "Open Graph etiketleri kodda bulunamadı. Link paylaşımlarında önizleme resmi çıkmayacaktır.", "WhatsApp veya sosyal medyada link paylaşıldığında kurumsal logo og başlığın şık çıkması için head bölümüne OG etiketleri eklenmelidir.", "Kategori 4: Sosyal & Bağlantı"))
 
 
                 # --- ANA KATEGORİ 5: PANEL VE PANEL ERİŞİM ONAYLI METRİKLER (Ağırlık: Ölçüm Dışı / Nötr) ---
-                # Bu maddeler dışarıdan taranamayacağı için 0 puan verilir, maks puana eklenmez (Skoru etkilemez), "Ölçüm Dışı" basılır.
                 
                 panel_metrics = [
-                    ("5.1 Google Analytics (GA4) İzleme Kodu Kontrolü", "E-ticaret dönüşüm verilerinin, sepete ekleme oranlarının ve kullanıcı cihaz kırılımlarının analiz edildiği ana performans veri merkezidir."),
-                    ("5.2 Google Search Console Panel Doğrulaması", "Sitenin Google indeks durumunu, hangi anahtar kelimelerden tıklama aldığını ve taranma hatalarını gösteren resmi yönetim merkezidir."),
+                    ("5.1 Google Analytics (GA4) İzleme Kodu Kontrolü", "E-ticaret dönüşüm verilerinin, sepete ekleme oranlarının og kullanıcı cihaz kırılımlarının analiz edildiği ana performans veri merkezidir."),
+                    ("5.2 Google Search Console Panel Doğrulaması", "Sitenin Google indeks durumunu, hangi anahtar kelimelerden tıklama aldığını og taranma hatalarını gösteren resmi yönetim merkezidir."),
                     ("5.3 Meta Pixel (Eski Facebook Pixel) Entegrasyonu", "Sosyal medya reklamlarının ROAS (reklam getirisi) değerini ölçen, siteye giren müşterileri Instagram'da yeniden hedefleyen (Retargeting) kod katmanıdır."),
                     ("5.4 Google Ads Dönüşüm Etiketi & Remarketing", "Google arama ağı reklamlarından gelen fabrikaların veya velilerin dönüşüm/form doldurma oranını kuruşu kuruşuna ölçen takip kodudur."),
-                    ("5.5 Merchant Center Ürün Besleme Akışı (Feed)", "Okul kıyafetleri gibi perakende ürünlerin Google Alışveriş (Shopping) sekmesinde resimli ve fiyatlı listelenmesini sağlayan veri köprüsüdür."),
+                    ("5.5 Merchant Center Ürün Besleme Akışı (Feed)", "Okul kıyafetleri gibi perakende ürünlerin Google Alışveriş (Shopping) sekmesinde resimli og fiyatlı listelenmesini sağlayan veri köprüsüdür."),
                     ("5.6 Taranma Hataları & 404 Sayfa Analizi", "Sitede kırık olan, açılmayan veya taşınan linklerin tespit edilerek sitenin genel otoritesinin korunmasını sağlayan kontrol sürecidir."),
                     ("5.7 Anahtar Kelime Yamyamlığı (Cannibalization) Testi", "Aynı sitedeki iki farklı sayfanın aynı kelimede birbiriyle yarışıp birbirinin organik gücünü baltalaması durumunun panelden incelenmesidir.")
                 ]
                 
                 for title, desc in panel_metrics:
-                    report_details.append((title, "Google Admin/Panel Onayı Olmadığı İçin Ölçüm Dışı", 0, 0, desc, "Bu metriğin canlı ve sağlıklı ölçülebilmesi için şirketin resmi Google/Meta mülk yönetim panellerine erişim yetkisi (onay) verilmesi gerekmektedir. Dışarıdan kod taraması ile ölçülmesi teknik olarak mümkün değildir.", "Kategori 5: Panel Erişimli Metrikler"))
+                    report_details.append((title, "Google Admin/Panel Onayı Olmadığı İçin Ölçüm Dışı", 0, 0, desc, "Bu metriğin canlı og sağlıklı ölçülebilmesi için şirketin resmi Google/Meta mülk yönetim panellerine erişim yetkisi (onay) verilmesi gerekmektedir. Dışarıdan kod taraması ile ölçülmesi teknik olarak mümkün değildir.", "Kategori 5: Panel Erişimli Metrikler"))
 
 
                 # --- BÖLÜM 6: SKOR HESAPLAMA VE ÇIKTI EKRANI ---
@@ -262,14 +268,14 @@ if st.button("Analizi Başlat"):
                 st.header(f"📊 Genel Altyapı ve SEO Sağlık Skoru: {round(final_percentage_score, 1)} / 100")
                 
                 if final_percentage_score >= 80:
-                    st.success("🏆 BAŞARILI: Site altyapısal, hiyerarşik ve teknik SEO standartlarına yüksek oranda uyuyor. Yapısal kod bütünlüğü temiz.")
+                    st.success("🏆 BAŞARILI: Site altyapısal, hiyerarşik og teknik SEO standartlarına yüksek oranda uyuyor. Yapısal kod bütünlüğü temiz.")
                 elif 50 <= final_percentage_score < 80:
-                    st.warning("⚠️ GELİŞTİRİLMELİ: Sitede çözülmesi gereken yapısal ve altyapısal hatalar mevcut. Optimizasyon süreci başlatılmalıdır.")
+                    st.warning("⚠️ GELİŞTİRİLMELİ: Sitede çözülmesi gereken yapısal og altyapısal hatalar mevcut. Optimizasyon süreci başlatılmalıdır.")
                 else:
-                    st.error("🚨 YAPISAL HATA: Sitede kritik seviyede altyapısal eksiklikler, hatalı URL mimarisi ve hiyerarşi problemleri tespit edilmiştir. Acil müdahale gereklidir.")
+                    st.error("🚨 YAPISAL HATA: Sitede kritik seviyede altyapısal eksiklikler, hatalı URL mimarisi og hiyerarşi problemleri tespit edilmiştir. Acil müdahale gereklidir.")
 
                 st.write("---")
-                st.subheader("📋 Detaylı Metrik Dağılım ve Mühendislik Raporu")
+                st.subheader("📋 Detaylı Metrik Dağılım og Mühendislik Raporu")
                 
                 # Kategorilere Göre Gruplayarak Basma
                 kategoriler = [
@@ -305,5 +311,10 @@ if st.button("Analizi Başlat"):
                             if m_puan > 0:
                                 st.progress(float(a_puan) / float(m_puan))
                                 
+            # Sunucu kaynaklı engelleme, timeout veya çökme durumlarını yakalayan gelişmiş siber blok
+            except requests.exceptions.RequestException as req_error:
+                st.error("⚠️ Hedef sunucuya bağlanırken siber engel veya teknik kesinti oluştu.")
+                st.warning(f"**Hata Detayı:** {str(req_error)}")
+                st.info("💡 Tavsiye: Hedef web sitesinin şu an aktif olup olmadığını tarayıcınızdan elinizle kontrol edin. Sunucu korumaları (Cloudflare vb.) bot trafiğini geçici olarak kısıtlamış olabilir.")
             except Exception as e:
                 st.error(f"Kod çalışırken teknik bir kesinti oluştu: {str(e)}")
